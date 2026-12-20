@@ -13,6 +13,13 @@ use PHPUnit\Framework\TestCase;
 /** The standalone verifier inside Laravel accepts what the bundle signs, and nothing else. */
 final class CompanionTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        if (\PHP_VERSION_ID < 80100) {
+            self::markTestSkipped('The companion runs on the foreign kernel\'s PHP (8.1+), not on the platform\'s.');
+        }
+    }
+
     /**
      * @var string
      */

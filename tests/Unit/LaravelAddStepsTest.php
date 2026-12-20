@@ -45,7 +45,7 @@ final class LaravelAddStepsTest extends TestCase
             }
         };
         $decision = (new CompatibilityChecker(['laravel-shared-deps' => true]))->decide('6.x', 'laravel', '13', $mode);
-        $context = new AddContext('shop', 'laravel', '13', '6.x', $decision, $this->project, 'www.example.com', 'mysql', ['kernel' => 'laravel', 'mode' => $decision->mode->value, 'public_base_url' => '/shop'], ['pool-user' => 'example']);
+        $context = new AddContext('shop', 'laravel', '13', '6.x', $decision, $this->project, 'www.example.com', 'mysql', ['kernel' => 'laravel', 'mode' => $decision->mode, 'public_base_url' => '/shop'], ['pool-user' => 'example']);
         $steps = (new LaravelAddSteps($composer))->steps($context);
 
         return [$steps, $context];
