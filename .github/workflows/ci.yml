@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['4.x']
+    branches: ['2.x']
   pull_request:
   workflow_dispatch:
 
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.1', '8.3']
+        php: ['7.4', '8.1']
     steps:
       - uses: actions/checkout@v5
       - name: Check access to the private bundle
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: se7enxweb/exponential-platform-multi-kernel-bundle
-          ref: '4.x'
+          ref: '2.x'
           path: .ci/bundle
           token: ${{ secrets.MKB_BUNDLE_TOKEN }}
       - uses: shivammathur/setup-php@v2
@@ -42,7 +42,7 @@ jobs:
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: Install (bundle from the checkout)
         run: |
-          composer config repositories.mkb-bundle '{"type": "path", "url": ".ci/bundle", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-bundle": "4.0.x-dev"}}}'
+          composer config repositories.mkb-bundle '{"type": "path", "url": ".ci/bundle", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-bundle": "2.0.x-dev"}}}'
           composer update --no-interaction --no-progress --prefer-dist
       - name: Principle gate (Laravel is never a runtime requirement)
         run: |
