@@ -36,7 +36,7 @@ final class LaravelAddStepsTest extends TestCase
             private array $calls;
             public function __construct(array &$calls)
             {
-                $this->calls = $calls;
+                $this->calls = &$calls;
             }
 
             public function run(string $projectDir, array $arguments): void

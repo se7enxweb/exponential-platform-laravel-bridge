@@ -15,6 +15,13 @@ use Symfony\Component\HttpFoundation\Request;
 /** Laravel 13 in-process, against the real framework (a dev dependency of this package). */
 final class LaravelKernelTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        if (!class_exists(\Illuminate\Foundation\Application::class)) {
+            self::markTestSkipped('Laravel runs proxied on this line (Synergy 5.4); it is not installed here.');
+        }
+    }
+
     private static function kernel(): LaravelKernel
     {
         $kernel = (new LaravelKernelFactory())->create('shop', [

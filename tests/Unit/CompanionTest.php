@@ -39,7 +39,7 @@ final class CompanionTest extends TestCase
     }
 
     /**
-     * @dataProvider
+     * @dataProvider refusals
      */
     public function testRefusals(string $token, string $path, string $body, string $message): void
     {

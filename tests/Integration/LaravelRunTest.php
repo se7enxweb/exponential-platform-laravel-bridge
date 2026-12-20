@@ -12,6 +12,13 @@ use Symfony\Component\Process\Process;
 /** Real artisan through the generated shim, on the fixture application. */
 final class LaravelRunTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        if (!class_exists(\Illuminate\Foundation\Application::class)) {
+            self::markTestSkipped('Laravel runs proxied on this line (Synergy 5.4); it is not installed here.');
+        }
+    }
+
     public function testArtisanThroughTheShimKeepsTheExitCode(): void
     {
         $project = \dirname(__DIR__, 2);

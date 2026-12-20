@@ -97,7 +97,7 @@ final class LaravelKernel implements ForeignKernelInterface
         return 'laravel';
     }
 
-    public function getMode(): KernelMode
+    public function getMode(): string
     {
         return KernelMode::InProcess;
     }
