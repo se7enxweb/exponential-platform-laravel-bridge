@@ -42,6 +42,13 @@ final class LaravelAddStepsTest extends TestCase
             public function run(string $projectDir, array $arguments): void
             {
                 $this->calls[] = $arguments;
+                if ('create-project' === $arguments[0]) {
+                    // What laravel/laravel ships, without its scripts: no .env, no APP_KEY.
+                    $app = $arguments[2];
+                    @mkdir($app . '/bootstrap', 0777, true);
+                    file_put_contents($app . '/bootstrap/app.php', "<?php\n\nuse Illuminate\\Foundation\\Configuration\\Middleware;\n\nreturn Application::configure(basePath: dirname(__DIR__))\n    ->withMiddleware(function (Middleware \$middleware): void {\n        //\n    })\n    ->create();\n");
+                    file_put_contents($app . '/.env.example', "APP_NAME=Laravel\nAPP_ENV=local\nAPP_KEY=\nAPP_DEBUG=true\nSESSION_DRIVER=database\n");
+                }
             }
         };
         $decision = (new CompatibilityChecker(['laravel-shared-deps' => true]))->decide('6.x', 'laravel', '13', $mode);
@@ -77,5 +84,14 @@ final class LaravelAddStepsTest extends TestCase
             self::assertSame(0, $code);
         }
         self::assertStringContainsString('[exp-mk-www-example-com-shop]', (string) file_get_contents($this->project . '/var/multi-kernel/system/shop/php-fpm-pool.conf'));
+        $bootstrap = (string) file_get_contents($this->project . '/laravel/shop/bootstrap/app.php');
+        self::assertStringContainsString('$middleware->prepend(\\App\\Http\\Middleware\\VerifyExponentialIdentity::class); // exponential-multi-kernel', $bootstrap);
+        $env = (string) file_get_contents($this->project . '/laravel/shop/.env');
+        self::assertMatchesRegularExpression('/^APP_KEY=base64:.{44}$/m', $env);
+        self::assertStringContainsString("SESSION_DRIVER=file\n", $env);
+        self::assertStringContainsString('APP_ENV=production', $env);
+        self::assertStringContainsString('APP_NAME=Laravel', $env, 'the rest of .env.example is kept');
+        self::assertSame(trim((string) file_get_contents($this->project . '/var/multi-kernel/secrets/shop-app-key')), substr((string) preg_replace('/^.*^APP_KEY=([^\n]*).*$/ms', '$1', $env), 0));
+        self::assertFalse(\Exponential\MultiKernel\Laravel\Add\ProxyApp::registerMiddleware($this->project . '/laravel/shop/bootstrap/app.php'), 'registered once');
     }
 }
