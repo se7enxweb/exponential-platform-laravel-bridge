@@ -71,8 +71,11 @@ final class LaravelAddStepsTest extends TestCase
         self::assertSame('create-project', $this->calls[0][0], 'its own vendor/, never the platform\'s');
         $middleware = $this->project . '/laravel/shop/app/Http/Middleware/VerifyExponentialIdentity.php';
         self::assertStringContainsString('namespace App\\Http\\Middleware;', (string) file_get_contents($middleware));
-        exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($middleware), $out, $code);
-        self::assertSame(0, $code);
+        if (\PHP_VERSION_ID >= 80200) {
+            // The middleware runs on Laravel's PHP (8.2+), which may be newer than the platform's.
+            exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($middleware), $out, $code);
+            self::assertSame(0, $code);
+        }
         self::assertStringContainsString('[exp-mk-www-example-com-shop]', (string) file_get_contents($this->project . '/var/multi-kernel/system/shop/php-fpm-pool.conf'));
     }
 }
