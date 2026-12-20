@@ -44,5 +44,8 @@ jobs:
         run: |
           composer config repositories.mkb-bundle '{"type": "path", "url": ".ci/bundle", "options": {"symlink": false, "versions": {"se7enxweb/exponential-platform-multi-kernel-bundle": "6.0.x-dev"}}}'
           composer update --no-interaction --no-progress --prefer-dist
-      - name: Unit tests
+      - name: Principle gate (Laravel is never a runtime requirement)
+        run: |
+          php -r '$r = json_decode(file_get_contents("composer.json"), true)["require"]; foreach (array_keys($r) as $p) { if (preg_match("#^(laravel/|illuminate/|johnpbloch/|drupal/)#", $p)) { fwrite(STDERR, "forbidden: $p\n"); exit(1); } } echo "PASS\n";'
+      - name: Tests
         run: vendor/bin/phpunit
