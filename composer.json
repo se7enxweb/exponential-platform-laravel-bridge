@@ -20,8 +20,8 @@
         "bridge"
     ],
     "require": {
-        "php": ">=7.4",
-        "se7enxweb/exponential-platform-multi-kernel-bundle": "^4.0@dev",
+        "php": ">=8.0",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "^3.0@dev",
         "symfony/dependency-injection": "^5.4",
         "symfony/http-foundation": "^5.4",
         "symfony/http-kernel": "^5.4"
@@ -57,7 +57,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-4.x": "4.0.x-dev"
+            "dev-3.x": "3.0.x-dev"
         }
     },
     "scripts": {

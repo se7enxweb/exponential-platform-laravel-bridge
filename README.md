@@ -3,8 +3,7 @@
 `se7enxweb/exponential-platform-laravel-bridge` adds Laravel 11, 12 and 13 to the Exponential
 Platform Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status: private, in development.** Not on Packagist and not released. Branch `4.x`: DXP 4.6
-> (Synergy 5.4, PHP 7.4 to 8.5); `5.x` and `6.x` for the newer lines.
+> **Status: private, in development.** Not on Packagist and not released. Branch `3.x`: DXP 3.3 (Synergy 5.4, PHP 8.0+).
 
 This package never requires Laravel (it is a dev dependency for the tests only).
 
