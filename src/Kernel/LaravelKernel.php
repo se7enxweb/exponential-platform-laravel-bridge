@@ -31,22 +31,55 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class LaravelKernel implements ForeignKernelInterface
 {
-    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
+    /**
+     * @readonly
+     */
+    private string $name;
+    /**
+     * @var string
+     * @readonly
+     */
+    private string $basePath;
+    /**
+     * @var array<string, string>
+     * @readonly
+     */
+    private array $env = [];
+    /**
+     * @readonly
+     */
+    private ?string $mount = null;
+    /**
+     * @readonly
+     */
+    private bool $stripPrefix = false;
+    /**
+     * @var mixed[]
+     */
+    public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
 
     private ?object $app = null;
-    private readonly StateGuard $guard;
+    /**
+     * @readonly
+     */
+    private StateGuard $guard;
 
     /**
      * @param string                $basePath the Laravel application (holds bootstrap/app.php)
      * @param array<string, string> $env      Laravel's environment, resolved env references only
      */
     public function __construct(
-        private readonly string $name,
-        private readonly string $basePath,
-        private readonly array $env = [],
-        private readonly ?string $mount = null,
-        private readonly bool $stripPrefix = false,
+        string $name,
+        string $basePath,
+        array $env = [],
+        ?string $mount = null,
+        bool $stripPrefix = false
     ) {
+        $this->name = $name;
+        $this->basePath = $basePath;
+        $this->env = $env;
+        $this->mount = $mount;
+        $this->stripPrefix = $stripPrefix;
         $this->guard = new StateGuard($basePath, function (): void {
             foreach ($this->env as $key => $value) {
                 $_SERVER[$key] = $_ENV[$key] = $value;
@@ -69,9 +102,12 @@ final class LaravelKernel implements ForeignKernelInterface
         return KernelMode::InProcess;
     }
 
-    public function runInside(callable $callback): mixed
+    /**
+     * @return mixed
+     */
+    public function runInside(callable $callback)
     {
-        return $this->guard->run(function () use ($callback): mixed {
+        return $this->guard->run(function () use ($callback) {
             $this->boot();
 
             return $callback();
@@ -90,7 +126,7 @@ final class LaravelKernel implements ForeignKernelInterface
                 $router->getRoutes()->match(LaravelRequest::createFromBase(self::forLaravel($request, null, false)));
 
                 return true;
-            } catch (\Throwable) {
+            } catch (\Throwable $exception) {
                 return false;
             }
         });
@@ -153,7 +189,7 @@ final class LaravelKernel implements ForeignKernelInterface
         $copy = $request->duplicate();
         foreach (array_keys($copy->cookies->all()) as $cookie) {
             foreach (self::PLATFORM_COOKIES as $pattern) {
-                if (str_ends_with($pattern, '*') ? str_starts_with((string) $cookie, substr($pattern, 0, -1)) : $cookie === $pattern) {
+                if (substr_compare($pattern, '*', -strlen('*')) === 0 ? strncmp((string) $cookie, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) === 0 : $cookie === $pattern) {
                     $copy->cookies->remove((string) $cookie);
                 }
             }
@@ -162,10 +198,10 @@ final class LaravelKernel implements ForeignKernelInterface
         if ($strip && null !== $mount) {
             $uri = (string) $copy->server->get('REQUEST_URI', '/');
             $prefix = rtrim($mount, '/');
-            if (str_starts_with($uri, $prefix)) {
+            if (strncmp($uri, $prefix, strlen($prefix)) === 0) {
                 $copy->server->set('REQUEST_URI', substr($uri, \strlen($prefix)) ?: '/');
             }
-            $copy = $copy->duplicate(server: $copy->server->all());
+            $copy = $copy->duplicate(null, null, null, null, null, $copy->server->all());
         }
 
         return $copy;

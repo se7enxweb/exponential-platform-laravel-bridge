@@ -33,8 +33,10 @@ final class LaravelAddStepsTest extends TestCase
     {
         $calls = &$this->calls;
         $composer = new class ($calls) implements ComposerRunnerInterface {
-            public function __construct(private array &$calls)
+            private array $calls;
+            public function __construct(array &$calls)
             {
+                $this->calls = $calls;
             }
 
             public function run(string $projectDir, array $arguments): void

@@ -13,7 +13,10 @@ use PHPUnit\Framework\TestCase;
 /** The standalone verifier inside Laravel accepts what the bundle signs, and nothing else. */
 final class CompanionTest extends TestCase
 {
-    private const string SECRET = 'laravel-companion-secret-32-byte';
+    /**
+     * @var string
+     */
+    private const SECRET = 'laravel-companion-secret-32-byte';
 
     private static function token(string $aud = 'shop', string $secret = self::SECRET): string
     {
@@ -35,7 +38,9 @@ final class CompanionTest extends TestCase
         yield 'garbage' => ['a.b', '/cart', 'qty=1', 'malformed'];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('refusals')]
+    /**
+     * @dataProvider
+     */
     public function testRefusals(string $token, string $path, string $body, string $message): void
     {
         $this->expectExceptionMessage($message);

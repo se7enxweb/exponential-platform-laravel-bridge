@@ -32,28 +32,26 @@ final class LaravelKernelTest extends TestCase
         return Request::create('https://www.example.com' . $path, 'GET', [], ['PHPSESSID' => 'platform', 'eZSESSID9' => 'legacy', 'laravel_shop_session' => 'x']);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testRequestsInProcess(): void
     {
         $_SERVER['APP_ENV'] = 'prod';
         $before = GlobalState::capture();
         $kernel = self::kernel();
         self::assertSame(KernelMode::InProcess, $kernel->getMode());
-
         $r = $kernel->handle(self::request('/shop/hello'));
         self::assertSame(200, $r->getStatusCode());
         self::assertStringStartsWith('Hello from Laravel 13', (string) $r->getContent());
         self::assertSame([], $before->diff(GlobalState::capture()), 'platform state unchanged');
         self::assertSame('prod', $_SERVER['APP_ENV'], 'Laravel\'s environment stays inside');
-
         $data = json_decode((string) $kernel->handle(self::request('/shop/cookies'))->getContent(), true);
         self::assertSame(['laravel_shop_session'], $data['cookies'], 'platform cookies never reach Laravel');
         self::assertSame('production', $data['app_env']);
         self::assertSame('cookies', $data['path'], 'the mount prefix is stripped');
-
         self::assertSame(500, $kernel->handle(self::request('/shop/fail'))->getStatusCode());
         self::assertSame([], $before->diff(GlobalState::capture()));
-
         self::assertTrue($kernel->matches(self::request('/shop/anything')));
         self::assertFalse($kernel->matches(self::request('/blog')));
         $kernel->reset();
