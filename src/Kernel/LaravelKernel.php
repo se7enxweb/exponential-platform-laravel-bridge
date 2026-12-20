@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
  * - Laravel's environment (APP_KEY, APP_ENV, DB_*, ...) is set only inside the guard: the platform
  *   uses some of the same names, and it never sees Laravel's values.
  * - Every call runs inside the bundle's StateGuard; Laravel's exception bootstrapper, which also
- *   registers a shutdown function for the whole process, is detached after each request.
+ *   registers a shutdown function for the whole process, forgets the application after each request.
  * - Laravel keeps its own cookies and session (`laravel_session`, `XSRF-TOKEN`); platform session
  *   and login cookies are never handed to it.
  *
@@ -117,8 +117,13 @@ final class LaravelKernel implements ForeignKernelInterface
                 $response = $kernel->handle($laravelRequest);
                 $kernel->terminate($laravelRequest, $response);
             } finally {
-                if (method_exists(HandleExceptions::class, 'flushState')) {
-                    HandleExceptions::flushState();
+                // Laravel's exception bootstrapper keeps the application in a static and registers a
+                // process-wide shutdown function; forget the application so a platform fatal is not
+                // handed to Laravel. (flushState() is not used: it hands handlers to PHPUnit when
+                // PHPUnit is installed, as on any development install.) The handlers themselves are
+                // put back by the state guard.
+                if (method_exists(HandleExceptions::class, 'forgetApp')) {
+                    HandleExceptions::forgetApp();
                 }
             }
 
