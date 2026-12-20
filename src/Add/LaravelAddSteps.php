@@ -133,12 +133,13 @@ final class LaravelAddSteps implements AddStepProviderInterface
             $context->instance['transport'] = ['type' => 'fastcgi', 'address' => 'unix://' . $socket, 'script_filename' => $app . '/public/index.php', 'script_name' => '/index.php'];
             $context->instance['identity'] = ['mode' => 'assertion', 'keys' => '%env(json:file:' . $env . '_KEYS_FILE)%'];
             $companion = \dirname(__DIR__, 2) . '/companion';
+            $publicUrl = (string) ($context->instance['public_base_url'] ?? '/' . $name);
             $steps[] = new AddStep(
                 'proxy',
                 sprintf('write %s, the companion middleware into %s/app/Http/Middleware and the signing key file', $poolFile, $app),
                 ['pool' => $poolFile, 'socket' => $socket, 'pool_user' => $user, 'keys_file' => $keysFile, 'env' => [$env . '_KEYS_FILE' => $keysFile],
-                    'register' => 'bootstrap/app.php: ->withMiddleware(fn ($m) => $m->prepend(\\App\\Http\\Middleware\\VerifyExponentialIdentity::class))'],
-                static function () use ($fs, $poolFile, $pool, $app, $companion, $keysFile): void {
+                    'register' => 'bootstrap/app.php: $middleware->prepend(\\App\\Http\\Middleware\\VerifyExponentialIdentity::class)', 'env_file' => $app . '/.env (APP_KEY, file session and cache, 0640)'],
+                static function () use ($fs, $poolFile, $pool, $app, $companion, $keysFile, $appKeyFile, $user, $publicUrl): void {
                     $fs->dumpFile($poolFile, $pool);
                     foreach (['VerifyExponentialIdentity', 'AssertionCheck'] as $class) {
                         $code = (string) file_get_contents($companion . '/' . $class . '.php');
@@ -147,6 +148,19 @@ final class LaravelAddSteps implements AddStepProviderInterface
                     if (!is_file($keysFile)) {
                         $fs->dumpFile($keysFile, (string) json_encode(['k' . date('Ymd') => base64_encode(random_bytes(32))]));
                         $fs->chmod($keysFile, 0640);
+                    }
+                    if (is_file($app . '/bootstrap/app.php')) {
+                        ProxyApp::registerMiddleware($app . '/bootstrap/app.php');
+                    }
+                    if (!is_file($appKeyFile)) {
+                        $fs->dumpFile($appKeyFile, 'base64:' . base64_encode(random_bytes(32)));
+                        $fs->chmod($appKeyFile, 0640);
+                    }
+                    ProxyApp::writeEnv($app, trim((string) file_get_contents($appKeyFile)), $publicUrl);
+                    ProxyApp::giveStorageTo($app, $user);
+                    if (\function_exists('posix_geteuid') && 0 === posix_geteuid()) {
+                        // The pool reads the signing keys: owned by root, readable by the pool's group.
+                        @chgrp($keysFile, $user);
                     }
                 },
                 static function () use ($fs, $poolFile): void {
