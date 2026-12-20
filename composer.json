@@ -22,6 +22,7 @@
     "require": {
         "php": "^8.3",
         "se7enxweb/exponential-platform-multi-kernel-bundle": "^5.0@dev",
+        "se7enxweb/exponential-platform-multi-kernel-profile-laravel": "^1.0@dev",
         "symfony/dependency-injection": "^7.4",
         "symfony/http-foundation": "^7.4",
         "symfony/http-kernel": "^7.4"
@@ -30,6 +31,9 @@
         "laravel/framework": "^13.0",
         "phpunit/phpunit": "^12.0"
     },
+    "conflict": {
+        "laravel/framework": ">=14.0"
+    },
     "suggest": {
         "laravel/framework": "Laravel itself, installed by exponential:kernel:add laravel (never required by this package)"
     },
@@ -37,6 +41,10 @@
         "mkb-bundle": {
             "type": "vcs",
             "url": "https://github.com/se7enxweb/exponential-platform-multi-kernel-bundle"
+        },
+        "mkb-profile-laravel": {
+            "type": "vcs",
+            "url": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-laravel"
         }
     },
     "autoload": {
