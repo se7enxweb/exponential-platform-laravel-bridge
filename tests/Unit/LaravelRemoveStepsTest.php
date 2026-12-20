@@ -42,7 +42,7 @@ final class LaravelRemoveStepsTest extends TestCase
                 }
 
                 return array_values(array_filter(array_map('strval', array_keys($this->db[$dsn])), static function (string $t) use ($prefix): bool {
-                    return 0 === strpos($t, $prefix);
+                    return '' === $prefix || 0 === strpos($t, $prefix);
                 }));
             }
 
