@@ -10,3 +10,7 @@ Nothing is released yet. The first release of this branch will be `6.0.0.0`.
 - Added: kernel:add steps for in-process (Composer require, skeleton, APP_KEY file) and proxy mode
   (own Composer project, companion middleware, PHP-FPM pool, signing key file).
 - Added: Companion middleware and standalone assertion check for proxy mode.
+- Updated: Requires the laravel profile package
+  (`se7enxweb/exponential-platform-multi-kernel-profile-laravel`), whose version lifecycle
+  kernel:add follows; it conflicts with laravel/framework 14.0 and later, so an update cannot move
+  the core past the versions decision 11 covers.
