@@ -11,13 +11,20 @@
             "homepage": "https://se7enx.com"
         }
     ],
-    "keywords": ["exponential", "platform", "dxp", "multi-kernel", "laravel", "bridge"],
+    "keywords": [
+        "exponential",
+        "platform",
+        "dxp",
+        "multi-kernel",
+        "laravel",
+        "bridge"
+    ],
     "require": {
-        "php": "^8.4",
-        "se7enxweb/exponential-platform-multi-kernel-bundle": "^6.0@dev",
-        "symfony/dependency-injection": "^8.1",
-        "symfony/http-foundation": "^8.1",
-        "symfony/http-kernel": "^8.1"
+        "php": "^8.3",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "^5.0@dev",
+        "symfony/dependency-injection": "^7.4",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4"
     },
     "require-dev": {
         "laravel/framework": "^13.0",
@@ -51,7 +58,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-6.x": "6.0.x-dev"
+            "dev-5.x": "5.0.x-dev"
         }
     },
     "scripts": {
