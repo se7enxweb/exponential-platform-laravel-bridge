@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Exponential\MultiKernel\Laravel\Kernel;
+
+use Exponential\MultiKernel\Kernel\ForeignKernelInterface;
+use Exponential\MultiKernel\Kernel\KernelMode;
+use Exponential\MultiKernel\Proxy\RoutePath;
+use Exponential\MultiKernel\Runtime\StateGuard;
+use Illuminate\Foundation\Bootstrap\HandleExceptions;
+use Illuminate\Http\Request as LaravelRequest;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * A Laravel application running inside the platform's PHP process (WP0 gate passed for Laravel 13
+ * on 6.x).
+ *
+ * - Lazy: the application is created from its `bootstrap/app.php` on first use.
+ * - Laravel's environment (APP_KEY, APP_ENV, DB_*, ...) is set only inside the guard: the platform
+ *   uses some of the same names, and it never sees Laravel's values.
+ * - Every call runs inside the bundle's StateGuard; Laravel's exception bootstrapper, which also
+ *   registers a shutdown function for the whole process, is detached after each request.
+ * - Laravel keeps its own cookies and session (`laravel_session`, `XSRF-TOKEN`); platform session
+ *   and login cookies are never handed to it.
+ *
+ * Do not install Laravel into the platform project next to an in-process WordPress: Laravel's
+ * helpers are Composer "files" autoloads, loaded on every request, and its `__()` makes WordPress
+ * fatal on "Cannot redeclare __()" (WP0). The collision scanner moves the newer one to proxy.
+ */
+final class LaravelKernel implements ForeignKernelInterface
+{
+    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
+
+    private ?object $app = null;
+    private readonly StateGuard $guard;
+
+    /**
+     * @param string                $basePath the Laravel application (holds bootstrap/app.php)
+     * @param array<string, string> $env      Laravel's environment, resolved env references only
+     */
+    public function __construct(
+        private readonly string $name,
+        private readonly string $basePath,
+        private readonly array $env = [],
+        private readonly ?string $mount = null,
+        private readonly bool $stripPrefix = false,
+    ) {
+        $this->guard = new StateGuard($basePath, function (): void {
+            foreach ($this->env as $key => $value) {
+                $_SERVER[$key] = $_ENV[$key] = $value;
+            }
+        });
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getKernelType(): string
+    {
+        return 'laravel';
+    }
+
+    public function getMode(): KernelMode
+    {
+        return KernelMode::InProcess;
+    }
+
+    public function runInside(callable $callback): mixed
+    {
+        return $this->guard->run(function () use ($callback): mixed {
+            $this->boot();
+
+            return $callback();
+        });
+    }
+
+    public function matches(Request $request): bool
+    {
+        if (null !== $this->mount) {
+            return RoutePath::under($this->mount, $request->getPathInfo());
+        }
+
+        return $this->runInside(function () use ($request): bool {
+            $router = $this->app->make('router');
+            try {
+                $router->getRoutes()->match(LaravelRequest::createFromBase(self::forLaravel($request, null, false)));
+
+                return true;
+            } catch (\Throwable) {
+                return false;
+            }
+        });
+    }
+
+    public function reset(): void
+    {
+        if (null === $this->app) {
+            return;
+        }
+        $this->guard->run(function (): void {
+            $this->app->flush();
+        });
+        $this->app = null;
+    }
+
+    public function handle(Request $request): Response
+    {
+        $laravelRequest = LaravelRequest::createFromBase(self::forLaravel($request, $this->mount, $this->stripPrefix));
+
+        return $this->runInside(function () use ($laravelRequest): Response {
+            $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+            try {
+                $response = $kernel->handle($laravelRequest);
+                $kernel->terminate($laravelRequest, $response);
+            } finally {
+                if (method_exists(HandleExceptions::class, 'flushState')) {
+                    HandleExceptions::flushState();
+                }
+            }
+
+            return $response;
+        });
+    }
+
+    private function boot(): void
+    {
+        if (null !== $this->app) {
+            return;
+        }
+        if (!is_file($this->basePath . '/bootstrap/app.php')) {
+            throw new \RuntimeException(sprintf('"%s" is not a Laravel application (no bootstrap/app.php).', $this->basePath));
+        }
+        foreach (['storage/framework/views', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/logs', 'bootstrap/cache'] as $dir) {
+            if (!is_dir($this->basePath . '/' . $dir)) {
+                @mkdir($this->basePath . '/' . $dir, 0775, true);
+            }
+        }
+        $this->app = require $this->basePath . '/bootstrap/app.php';
+    }
+
+    /** A copy of the request without platform cookies, and without the mount prefix when asked. */
+    public static function forLaravel(Request $request, ?string $mount, bool $strip): Request
+    {
+        $copy = $request->duplicate();
+        foreach (array_keys($copy->cookies->all()) as $cookie) {
+            foreach (self::PLATFORM_COOKIES as $pattern) {
+                if (str_ends_with($pattern, '*') ? str_starts_with((string) $cookie, substr($pattern, 0, -1)) : $cookie === $pattern) {
+                    $copy->cookies->remove((string) $cookie);
+                }
+            }
+        }
+        $copy->headers->remove('cookie');
+        if ($strip && null !== $mount) {
+            $uri = (string) $copy->server->get('REQUEST_URI', '/');
+            $prefix = rtrim($mount, '/');
+            if (str_starts_with($uri, $prefix)) {
+                $copy->server->set('REQUEST_URI', substr($uri, \strlen($prefix)) ?: '/');
+            }
+            $copy = $copy->duplicate(server: $copy->server->all());
+        }
+
+        return $copy;
+    }
+}

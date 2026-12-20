@@ -1,0 +1,50 @@
+# Exponential Platform Laravel bridge
+
+`se7enxweb/exponential-platform-laravel-bridge` adds Laravel 11, 12 and 13 to the Exponential
+Platform Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
+
+> **Status: private, in development.** Not on Packagist and not released. Branch `6.x` targets
+> Exponential Platform DXP 6.x (Synergy 8.2, PHP 8.4+), where Laravel 13 runs in-process
+> (WP0 gate passed) and Laravel 11 and 12 are proxied.
+
+This package never requires Laravel (it is a dev dependency for the tests only).
+
+## Modes
+
+**In-process** (`Kernel\LaravelKernel`): the application is created from its `bootstrap/app.php`
+on first use and every request runs inside the bundle's `StateGuard`. Laravel's environment
+(APP_KEY, APP_ENV ...) exists only inside the guard; platform session and login cookies never reach
+Laravel; Laravel's exception bootstrapper is detached after each request.
+
+Not next to an in-process WordPress: Laravel's helpers are Composer "files" autoloads, loaded on
+every request, so WordPress fails with "Cannot redeclare __()" (found in WP0). The collision scanner
+moves the newer instance to proxy; a proxied Laravel always has its own Composer project.
+
+**Proxy**: Laravel in its own Composer project and PHP-FPM pool. The companion middleware
+(`companion/VerifyExponentialIdentity.php`, standalone, copied into `app/Http/Middleware`) verifies
+the platform's signed identity, refuses replays across the pool through Laravel's cache, and sets
+the linked user for the request.
+
+## kernel:add
+
+`exponential:kernel:add laravel` plans and applies (`Add\LaravelAddSteps`):
+
+- in-process: `composer require laravel/framework --no-scripts` (restored if it fails), an
+  application skeleton under `laravel/<name>`, an APP_KEY file;
+- proxy: `composer create-project laravel/laravel --no-scripts` into `laravel/<name>`, the
+  companion, the PHP-FPM pool under `var/multi-kernel/system/<name>/`, the signing key file.
+
+Secrets are files under `var/multi-kernel/secrets/` (0640), referenced through environment
+variables the command names; never values in configuration.
+
+## Tests
+
+```bash
+vendor/bin/phpunit
+```
+
+CI needs the repository secret `MKB_BUNDLE_TOKEN` (read access to the private bundle).
+
+## License
+
+GPL-2.0-or-later. See `LICENSE`.
