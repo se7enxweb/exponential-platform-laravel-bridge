@@ -22,9 +22,9 @@ final class ExponentialLaravelBridgeBundle extends Bundle
         $container->register(LaravelAddSteps::class)
             ->setArguments([new Reference(ComposerRunnerInterface::class)])
             ->addTag(ExponentialMultiKernelExtension::ADD_STEP_TAG);
-        $container->register(\Exponential\MultiKernel\Laravel\Run\LaravelRunProvider::class)
+        $container->register(Run\LaravelRunProvider::class)
             ->addTag(ExponentialMultiKernelExtension::RUN_TAG);
-        $container->register(\Exponential\MultiKernel\Laravel\Remove\LaravelRemoveSteps::class)->addTag(ExponentialMultiKernelExtension::REMOVE_STEP_TAG);
+        $container->register(Remove\LaravelRemoveSteps::class)->addTag(ExponentialMultiKernelExtension::REMOVE_STEP_TAG);
     }
 
     public function getPath(): string
