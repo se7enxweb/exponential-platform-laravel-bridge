@@ -32,8 +32,9 @@ final class LaravelAddStepsTest extends TestCase
     private function steps(string $mode): array
     {
         $calls = &$this->calls;
-        $composer = new class ($calls) implements ComposerRunnerInterface {
+        $composer = new class($calls) implements ComposerRunnerInterface {
             private array $calls;
+
             public function __construct(array &$calls)
             {
                 $this->calls = &$calls;
