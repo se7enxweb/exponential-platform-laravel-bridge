@@ -4,6 +4,11 @@
     "type": "symfony-bundle",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/se7enxweb/exponential-platform-laravel-bridge",
+    "support": {
+        "issues": "https://github.com/se7enxweb/exponential-platform-laravel-bridge/issues",
+        "source": "https://github.com/se7enxweb/exponential-platform-laravel-bridge/tree/6.x",
+        "docs": "https://github.com/se7enxweb/exponential-platform-laravel-bridge/blob/6.x/README.md"
+    },
     "authors": [
         {
             "name": "7x",
@@ -11,7 +16,14 @@
             "homepage": "https://se7enx.com"
         }
     ],
-    "keywords": ["exponential", "platform", "dxp", "multi-kernel", "laravel", "bridge"],
+    "keywords": [
+        "exponential",
+        "platform",
+        "dxp",
+        "multi-kernel",
+        "laravel",
+        "bridge"
+    ],
     "require": {
         "php": "^8.4",
         "se7enxweb/exponential-platform-multi-kernel-bundle": "^6.0@dev",
