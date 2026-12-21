@@ -26,7 +26,7 @@ final class LaravelRemoveStepsTest extends TestCase
     {
         $db = &$this->db;
 
-        return new class ($db) implements TableStoreInterface {
+        return new class($db) implements TableStoreInterface {
             /** @var array<string, array<string, string>> */
             private $db;
 
