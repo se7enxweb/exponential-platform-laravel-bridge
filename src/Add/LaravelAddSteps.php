@@ -31,6 +31,7 @@ final class LaravelAddSteps implements AddStepProviderInterface
      * @readonly
      */
     private Filesystem $fs;
+
     public function __construct(ComposerRunnerInterface $composer, ?Filesystem $fs = null)
     {
         $fs ??= new Filesystem();

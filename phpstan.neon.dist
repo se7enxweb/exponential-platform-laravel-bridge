@@ -5,7 +5,10 @@ parameters:
         - src
     tmpDir: var/phpstan
     ignoreErrors:
-        # HandleExceptions::forgetApp() is checked for the Laravel releases that predate it.
+        # Rector writes @readonly on downgraded promoted properties that keep a default value.
+        - identifier: property.readOnlyByPhpDocDefaultValue
+        # Laravel runs proxied on this line and is not installed here; its in-process kernel is
+        # analysed on the 5.x and 6.x branches, where Laravel is a development dependency.
         -
-            identifier: function.alreadyNarrowedType
+            message: '#Illuminate\\#'
             path: src/Kernel/LaravelKernel.php

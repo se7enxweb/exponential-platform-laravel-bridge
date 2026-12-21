@@ -36,12 +36,12 @@ final class LaravelKernel implements ForeignKernelInterface
      */
     private string $name;
     /**
-     * @var string
      * @readonly
      */
     private string $basePath;
     /**
      * @var array<string, string>
+     *
      * @readonly
      */
     private array $env = [];
@@ -202,7 +202,7 @@ final class LaravelKernel implements ForeignKernelInterface
         $copy = $request->duplicate();
         foreach (array_keys($copy->cookies->all()) as $cookie) {
             foreach (self::PLATFORM_COOKIES as $pattern) {
-                if (substr_compare($pattern, '*', -strlen('*')) === 0 ? strncmp((string) $cookie, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) === 0 : $cookie === $pattern) {
+                if (0 === substr_compare($pattern, '*', -strlen('*')) ? 0 === strncmp((string) $cookie, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) : $cookie === $pattern) {
                     $copy->cookies->remove((string) $cookie);
                 }
             }
@@ -211,7 +211,7 @@ final class LaravelKernel implements ForeignKernelInterface
         if ($strip && null !== $mount) {
             $uri = (string) $copy->server->get('REQUEST_URI', '/');
             $prefix = rtrim($mount, '/');
-            if (strncmp($uri, $prefix, strlen($prefix)) === 0) {
+            if (0 === strncmp($uri, $prefix, strlen($prefix))) {
                 $copy->server->set('REQUEST_URI', substr($uri, \strlen($prefix)) ?: '/');
             }
             $copy = $copy->duplicate(null, null, null, null, null, $copy->server->all());
