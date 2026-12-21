@@ -14,3 +14,6 @@ Nothing is released yet. The first release of this branch will be `6.0.0.0`.
   (`se7enxweb/exponential-platform-multi-kernel-profile-laravel`), whose version lifecycle
   kernel:add follows; it conflicts with laravel/framework 14.0 and later, so an update cannot move
   the core past the versions decision 11 covers.
+- Added: kernel:remove steps for the instance's own database and a companion outside the project;
+  PHPStan level 8 and the coding standard in CI; install guide (docs/install.md) and upgrade notes
+  (UPGRADE.md).
