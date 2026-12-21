@@ -1,6 +1,6 @@
 # Upgrade notes
 
-The first tagged release of this branch will be `5.0.0.0`.
+This branch is released as `1.3.0.0` (2026-12-21); later fixes count the last position.
 
 ## Development builds (before the first release)
 

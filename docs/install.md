@@ -1,11 +1,11 @@
 # Installing the Laravel bridge
 
-> On Packagist: each line branch is published as a development version (`5.x-dev` here); require
-> the packages with `@dev` until tagged releases follow.
+> On Packagist: each line branch has its own release series (`1.3.0.0` here, released 2026-12-21;
+> later fixes count the last position). The branch head stays available as `5.x-dev`.
 
 ```bash
-composer require se7enxweb/exponential-platform-multi-kernel-bundle:^5.0@dev
-composer require se7enxweb/exponential-platform-laravel-bridge:^5.0@dev   # also its profile
+composer require se7enxweb/exponential-platform-multi-kernel-bundle:~1.3.0.0
+composer require se7enxweb/exponential-platform-laravel-bridge:~1.3.0.0   # also its profile
 bin/console exponential:kernel:doctor
 ```
 

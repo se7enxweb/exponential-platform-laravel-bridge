@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (5.x)
+## 1.3.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `5.0.0.0`; same code as `6.x`, on Synergy 7.4 and PHP 8.3+.
+The first release of this branch; same code as `6.x`, on Synergy 7.4 and PHP 8.3+.
 
 - Added: In-process Laravel kernel with lazy boot, environment kept inside the state guard,
   platform cookies filtered out, mount prefix stripping and exception bootstrapper detached.
