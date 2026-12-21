@@ -1,6 +1,6 @@
 # Upgrade notes
 
-Nothing is released yet; the first release of this branch will be `3.0.0.0`.
+The first tagged release of this branch will be `3.0.0.0`.
 
 ## Development builds (before the first release)
 

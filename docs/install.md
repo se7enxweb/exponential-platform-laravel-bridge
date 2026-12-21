@@ -1,11 +1,11 @@
 # Installing the Laravel bridge
 
-> Unreleased: not on Packagist yet. Until the first release the packages install from their public
-> GitHub repositories as Composer VCS repositories; the bundle's `docs/install.md` lists them.
+> On Packagist: each line branch is published as a development version (`3.x-dev` here); require
+> the packages with `@dev` until tagged releases follow.
 
 ```bash
-composer require se7enxweb/exponential-platform-multi-kernel-bundle:^3.0
-composer require se7enxweb/exponential-platform-laravel-bridge:^3.0   # also its profile
+composer require se7enxweb/exponential-platform-multi-kernel-bundle:^3.0@dev
+composer require se7enxweb/exponential-platform-laravel-bridge:^3.0@dev   # also its profile
 bin/console exponential:kernel:doctor
 ```
 
