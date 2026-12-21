@@ -1,6 +1,6 @@
 {
     "name": "se7enxweb/exponential-platform-laravel-bridge",
-    "description": "Laravel 11, 12 and 13 for the Exponential Platform Multi-Kernel Bridge (MKB): in-process where it fits, proxied with a signed identity otherwise.",
+    "description": "Laravel inside Exponential Platform: Laravel 11 to 13 in-process on DXP 5.x and 6.x, proxied with its own PHP-FPM pool on every line. Signed identity middleware, artisan and the scheduler through exponential:kernel:run, cache tags and invalidation shared with the platform, conformance tested.",
     "type": "symfony-bundle",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/se7enxweb/exponential-platform-laravel-bridge",
@@ -17,12 +17,19 @@
         }
     ],
     "keywords": [
-        "exponential",
-        "platform",
+        "artisan",
+        "bridge",
+        "cms",
+        "composer",
         "dxp",
-        "multi-kernel",
+        "exponential",
+        "exponential-platform",
         "laravel",
-        "bridge"
+        "multi-kernel",
+        "multi-kernel-bridge",
+        "php",
+        "platform",
+        "symfony"
     ],
     "require": {
         "php": "^8.3",
