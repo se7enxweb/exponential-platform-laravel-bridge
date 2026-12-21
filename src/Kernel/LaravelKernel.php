@@ -31,7 +31,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class LaravelKernel implements ForeignKernelInterface
 {
-    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
+    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
 
     /** @var \Illuminate\Foundation\Application|null the application, once booted */
     private ?object $app = null;
