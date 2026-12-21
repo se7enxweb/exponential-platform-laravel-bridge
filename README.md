@@ -5,7 +5,8 @@ Laravel inside Exponential Platform: Laravel 11 to 13 in-process on DXP 5.x and 
 `se7enxweb/exponential-platform-laravel-bridge` adds Laravel 11, 12 and 13 to the Exponential
 Platform Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status:** on Packagist as the development version `3.x-dev`; tagged releases follow. Branch `3.x`: DXP 3.3 (Synergy 5.4, PHP 8.0+).
+> **Status:** released as `1.1.0.0` (2026-12-21; later fixes count the last position, `1.1.0.1`); the
+> branch head is on Packagist as `3.x-dev`. Branch `3.x`: DXP 3.3 (Synergy 5.4, PHP 8.0+).
 
 Install guide: [`docs/install.md`](docs/install.md). Upgrade notes: [`UPGRADE.md`](UPGRADE.md).
 
