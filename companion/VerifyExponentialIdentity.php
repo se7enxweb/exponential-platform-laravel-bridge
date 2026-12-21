@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class VerifyExponentialIdentity
 {
-    public const string HEADER = 'X-Exp-Kernel-Identity';
+    public const HEADER = 'X-Exp-Kernel-Identity';
 
     public function handle(Request $request, Closure $next): Response
     {
