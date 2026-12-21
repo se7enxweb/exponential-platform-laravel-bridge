@@ -3,3 +3,4 @@
 /.phpunit.cache/
 /tests/Fixtures/app/storage/
 /tests/Fixtures/app/bootstrap/cache/
+/var/

@@ -33,6 +33,7 @@ final class LaravelKernel implements ForeignKernelInterface
 {
     public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
 
+    /** @var \Illuminate\Foundation\Application|null the application, once booted */
     private ?object $app = null;
     private readonly StateGuard $guard;
 
@@ -85,7 +86,7 @@ final class LaravelKernel implements ForeignKernelInterface
         }
 
         return $this->runInside(function () use ($request): bool {
-            $router = $this->app->make('router');
+            $router = $this->application()->make('router');
             try {
                 $router->getRoutes()->match(LaravelRequest::createFromBase(self::forLaravel($request, null, false)));
 
@@ -101,8 +102,9 @@ final class LaravelKernel implements ForeignKernelInterface
         if (null === $this->app) {
             return;
         }
-        $this->guard->run(function (): void {
-            $this->app->flush();
+        $app = $this->app;
+        $this->guard->run(static function () use ($app): void {
+            $app->flush();
         });
         $this->app = null;
     }
@@ -112,7 +114,7 @@ final class LaravelKernel implements ForeignKernelInterface
         $laravelRequest = LaravelRequest::createFromBase(self::forLaravel($request, $this->mount, $this->stripPrefix));
 
         return $this->runInside(function () use ($laravelRequest): Response {
-            $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+            $kernel = $this->application()->make(\Illuminate\Contracts\Http\Kernel::class);
             try {
                 $response = $kernel->handle($laravelRequest);
                 $kernel->terminate($laravelRequest, $response);
@@ -129,6 +131,17 @@ final class LaravelKernel implements ForeignKernelInterface
 
             return $response;
         });
+    }
+
+    /** The booted application (runInside() boots it first). */
+    private function application(): \Illuminate\Foundation\Application
+    {
+        $this->boot();
+        if (null === $this->app) {
+            throw new \LogicException(sprintf('The Laravel application in "%s" did not boot.', $this->basePath));
+        }
+
+        return $this->app;
     }
 
     private function boot(): void
