@@ -62,6 +62,7 @@ final class LaravelAddSteps implements AddStepProviderInterface
 
         if (!$context->isProxy()) {
             if (!$context->option('no-composer')) {
+                /** @var ComposerSnapshot|null $snapshot set by the apply step, read by its rollback */
                 $snapshot = null;
                 $steps[] = new AddStep(
                     'composer',
