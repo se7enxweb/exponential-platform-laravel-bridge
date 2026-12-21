@@ -1,0 +1,11 @@
+# Static analysis: level 8 (every type declared and checked, nullable values handled).
+parameters:
+    level: 8
+    paths:
+        - src
+    tmpDir: var/phpstan
+    ignoreErrors:
+        # HandleExceptions::forgetApp() is checked for the Laravel releases that predate it.
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/Kernel/LaravelKernel.php
