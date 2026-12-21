@@ -38,6 +38,7 @@ final class VerifyExponentialIdentity
                 if ('separate' !== (getenv('EXP_MKB_USERS') ?: 'platform-master') && null !== ($claims['sub'] ?? null)) {
                     $user = self::linkedUser($claims);
                     if (null !== $user) {
+                        self::applyRoles($user, (array) ($claims['roles'] ?? []));
                         Auth::setUser($user);
                     }
                 }
@@ -47,6 +48,40 @@ final class VerifyExponentialIdentity
         }
 
         return $next($request);
+    }
+
+    /**
+     * MKB-R14, R17: Laravel has no roles of its own. The asserted roles (the instance's role map)
+     * go to the request as `exp_mkb_roles`; a user model with syncRoles() (spatie/laravel-permission)
+     * gets the ones that exist, and one with an `exp_mkb_roles` attribute stores them. Unknown roles
+     * are ignored. EXP_MKB_APPLY_ROLES=0 turns this off.
+     *
+     * @param list<mixed> $roles
+     */
+    public static function applyRoles(\Illuminate\Contracts\Auth\Authenticatable $user, array $roles): void
+    {
+        $roles = array_values(array_unique(array_map('strval', $roles)));
+        request()->attributes->set('exp_mkb_roles', $roles);
+        if ('0' === (string) getenv('EXP_MKB_APPLY_ROLES') || [] === $roles) {
+            return;
+        }
+        /** @var mixed $roleModel */
+        $roleModel = 'Spatie\\Permission\\Models\\Role';
+        if (method_exists($user, 'syncRoles') && \is_string($roleModel) && class_exists($roleModel)) {
+            $known = $roleModel::query()->whereIn('name', $roles)->pluck('name')->all();
+            if ([] !== $known) {
+                $user->syncRoles($known);
+            }
+
+            return;
+        }
+        if ($user instanceof \Illuminate\Database\Eloquent\Model && \Illuminate\Support\Facades\Schema::hasColumn($user->getTable(), 'exp_mkb_roles')) {
+            $json = (string) json_encode($roles);
+            if ($user->getAttribute('exp_mkb_roles') !== $json) {
+                $user->setAttribute('exp_mkb_roles', $json);
+                $user->save();
+            }
+        }
     }
 
     /** @param array<string, mixed> $claims */
