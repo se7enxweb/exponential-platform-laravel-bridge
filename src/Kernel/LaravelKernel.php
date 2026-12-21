@@ -56,7 +56,7 @@ final class LaravelKernel implements ForeignKernelInterface
     /**
      * @var mixed[]
      */
-    public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
+    public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
 
     /** @var \Illuminate\Foundation\Application|null the application, once booted */
     private ?object $app = null;
