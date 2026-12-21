@@ -45,7 +45,7 @@ variables the command names; never values in configuration.
 vendor/bin/phpunit
 ```
 
-CI needs the repository secret `MKB_BUNDLE_TOKEN` (read access to the private bundle).
+CI checks out the bundle and the profile from their public GitHub repositories.
 
 ## Code quality
 
