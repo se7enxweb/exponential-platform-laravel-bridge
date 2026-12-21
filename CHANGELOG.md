@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (6.x)
+## 1.4.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `6.0.0.0`.
+The first release of this branch.
 
 - Added: In-process Laravel kernel with lazy boot, environment kept inside the state guard,
   platform cookies filtered out, mount prefix stripping and exception bootstrapper detached.
