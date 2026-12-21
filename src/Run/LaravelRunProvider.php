@@ -21,6 +21,7 @@ final class LaravelRunProvider implements RunProviderInterface
      * @readonly
      */
     private Filesystem $fs;
+
     public function __construct(?Filesystem $fs = null)
     {
         $fs ??= new Filesystem();
