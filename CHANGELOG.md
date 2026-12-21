@@ -2,7 +2,7 @@
 
 ## Unreleased (6.x)
 
-Nothing is released yet. The first release of this branch will be `6.0.0.0`.
+The first tagged release of this branch will be `6.0.0.0`.
 
 - Added: In-process Laravel kernel with lazy boot, environment kept inside the state guard,
   platform cookies filtered out, mount prefix stripping and exception bootstrapper detached.

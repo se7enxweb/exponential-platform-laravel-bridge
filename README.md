@@ -1,9 +1,11 @@
 # Exponential Platform Laravel bridge
 
+Laravel inside Exponential Platform: Laravel 11 to 13 in-process on DXP 5.x and 6.x, proxied with its own PHP-FPM pool on every line. Signed identity middleware, artisan and the scheduler through exponential:kernel:run, cache tags and invalidation shared with the platform, conformance tested.
+
 `se7enxweb/exponential-platform-laravel-bridge` adds Laravel 11, 12 and 13 to the Exponential
 Platform Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status: private, in development.** Not on Packagist and not released. Branch `6.x` targets
+> **Status:** on Packagist as the development version `6.x-dev`; tagged releases follow. Branch `6.x` targets
 > Exponential Platform DXP 6.x (Synergy 8.2, PHP 8.4+), where Laravel 13 runs in-process
 > (WP0 gate passed) and Laravel 11 and 12 are proxied.
 
