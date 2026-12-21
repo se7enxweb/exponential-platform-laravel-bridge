@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (2.x)
+## 1.0.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `2.0.0.0`; for DXP 2.5, same code as `4.x`.
+The first release of this branch; for DXP 2.5, same code as `4.x`.
 
 - Added: In-process Laravel kernel with lazy boot, environment kept inside the state guard,
   platform cookies filtered out, mount prefix stripping and exception bootstrapper detached.
