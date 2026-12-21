@@ -68,11 +68,12 @@ final class LaravelAddSteps implements AddStepProviderInterface
                     sprintf('composer require laravel/framework:%s --no-scripts', $constraint),
                     ['packages' => ['laravel/framework:' . $constraint]],
                     static function () use ($composer, $project, $constraint, &$snapshot): void {
-                        $snapshot = ComposerSnapshot::take($project);
+                        $taken = ComposerSnapshot::take($project);
+                        $snapshot = $taken;
                         try {
                             $composer->run($project, ['require', 'laravel/framework:' . $constraint, '--no-scripts']);
                         } catch (\Throwable $e) {
-                            $snapshot->restore($composer);
+                            $taken->restore($composer);
                             throw $e;
                         }
                     },
