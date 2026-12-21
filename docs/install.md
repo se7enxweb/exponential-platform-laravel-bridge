@@ -1,7 +1,7 @@
 # Installing the Laravel bridge
 
-> Private and unreleased: install from the private GitHub repositories with a read-only token until
-> the first release. The bundle's `docs/install.md` covers the repositories and the token.
+> Unreleased: not on Packagist yet. Until the first release the packages install from their public
+> GitHub repositories as Composer VCS repositories; the bundle's `docs/install.md` lists them.
 
 ```bash
 composer require se7enxweb/exponential-platform-multi-kernel-bundle:^3.0
