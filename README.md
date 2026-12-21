@@ -5,6 +5,8 @@ Platform Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-
 
 > **Status: private, in development.** Not on Packagist and not released. Branch `2.x`: DXP 2.5 (Synergy 3.4, PHP 7.4+, no Flex: register with `bin/mkb-install register <bundle class>`).
 
+Install guide: [`docs/install.md`](docs/install.md). Upgrade notes: [`UPGRADE.md`](UPGRADE.md).
+
 This package never requires Laravel (it is a dev dependency for the tests only).
 
 ## Modes
@@ -42,6 +44,11 @@ vendor/bin/phpunit
 ```
 
 CI needs the repository secret `MKB_BUNDLE_TOKEN` (read access to the private bundle).
+
+## Code quality
+
+PHPStan level 8 (`phpstan.neon.dist`) and the Symfony coding standard
+(`.php-cs-fixer.dist.php`), both in CI next to the tests.
 
 ## License
 
