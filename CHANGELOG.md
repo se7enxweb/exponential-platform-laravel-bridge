@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (4.x)
+## 1.2.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `4.0.0.0`; for DXP 4.6 (Synergy 5.4, PHP 7.4 to 8.5), made from `5.x` with `tools/downgrade/rector.php`.
+The first release of this branch; for DXP 4.6 (Synergy 5.4, PHP 7.4 to 8.5), made from `5.x` with `tools/downgrade/rector.php`.
 
 - Added: In-process Laravel kernel with lazy boot, environment kept inside the state guard,
   platform cookies filtered out, mount prefix stripping and exception bootstrapper detached.
