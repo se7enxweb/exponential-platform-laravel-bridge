@@ -5,7 +5,7 @@ The first tagged release of this branch will be `6.0.0.0`.
 ## Development builds (before the first release)
 
 - The bridge now requires its profile package (`se7enxweb/exponential-platform-multi-kernel-profile-laravel`);
-  add its repository next to the bridge's until the first release.
+  Composer installs it from Packagist with the bridge.
 - `laravel/framework` 14.0 and later conflict with this branch (decision 11).
 - `exponential:kernel:remove --purge` takes the bridge's data too (see `docs/install.md`).
 
