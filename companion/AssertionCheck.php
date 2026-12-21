@@ -11,8 +11,8 @@ namespace Exponential\MultiKernel\Laravel\Companion;
  */
 final class AssertionCheck
 {
-    private const int MAX_TTL = 30;
-    private const int LEEWAY = 5;
+    private const MAX_TTL = 30;
+    private const LEEWAY = 5;
 
     /** @var array<string, int> nonce => expiry, per process */
     private static array $nonces = [];
