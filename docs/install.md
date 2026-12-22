@@ -1,5 +1,7 @@
 # Installing the Laravel bridge
 
+> **Migrating an existing site or installing a new one?** Start with [Which path are you on?](../README.md#which-path-are-you-on) in the README: Path A (an existing site: behind the MKB, then its content imported into Exponential with SQLi Import, then optionally pure Exponential) and Path B (a new site installation).
+
 > On Packagist: each line branch has its own release series (`1.4.0.0` here, released 2026-12-21;
 > later fixes count the last position). The branch head stays available as `6.x-dev`.
 
